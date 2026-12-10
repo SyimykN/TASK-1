@@ -1,7 +1,11 @@
+import java.util.Arrays;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
 public enum TaskStatus {
     NOT_STARTED("Не начато ❌", 1),
     IN_PROGRESS("В процессе ⏳", 2),
-    DONE("Cделано ✅", 3);
+    DONE("Сделано ✅", 3);
 
     private final String description;
     private final int intStatus;
@@ -19,23 +23,15 @@ public enum TaskStatus {
         return intStatus;
     }
 
-    public static TaskStatus getStatus(int intStatus) {
-        for (TaskStatus status: TaskStatus.values()) {
-            if (status.intStatus == intStatus) {
-                return status;
-            }
-        }
-        return null;
+    public static Optional<TaskStatus> getStatus(int intStatus) {
+        return Arrays.stream(TaskStatus.values())
+                .filter(taskStatus -> taskStatus.intStatus == intStatus)
+                .findFirst();
     }
 
     public static String getIntStatuses() {
-        StringBuilder sb = new StringBuilder();
-        for (TaskStatus status : TaskStatus.values()) {
-            if (sb.length() > 0) {
-                sb.append(", ");
-            }
-            sb.append(status.intStatus);
-        }
-        return sb.toString();
+        return Arrays.stream(TaskStatus.values())
+                .map(n -> String.valueOf(n.intStatus))
+                .collect(Collectors.joining(", "));
     }
 }

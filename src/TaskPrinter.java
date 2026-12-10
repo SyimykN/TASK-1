@@ -1,3 +1,4 @@
+import java.util.Arrays;
 import java.util.List;
 
 public final class TaskPrinter {
@@ -37,9 +38,9 @@ public final class TaskPrinter {
 
     public static void printChooseTaskPriority() {
         System.out.println("Выберите приоритет задачи (соответствующей цифрой): ");
-        for (TaskPriority priority : TaskPriority.values()) {
-            System.out.println(priority.getIntPriority() + " - " + priority.getTranslation());
-        }
+        Arrays.stream(TaskPriority.values()).forEach(taskPriority -> {
+            System.out.println(taskPriority.getIntPriority() + " - " + taskPriority.getTranslation());
+        });
     }
 
     public static void printEnterTaskDeadline() {
@@ -62,19 +63,19 @@ public final class TaskPrinter {
         System.out.println("Задача с таким id не существует!");
     }
 
-    public static void printTaskDeleted(Task task) {
-        System.out.println("Задача " + "'" + task.getTitle() + "'" + " удалена!");
+    public static void printTaskDeleted() {
+        System.out.println("Задача удалена!");
     }
 
-    public static void printEnterTaskIdToComplete() {
-        System.out.println("Введите id задачи для отметки:");
+    public static void printEnterTaskIdToChangeStatus() {
+        System.out.println("Введите id задачи чтобы поменять статус:");
     }
 
     public static void printChooseTaskStatus() {
         System.out.println("Выберите cтатус задачи (соответствующей цифрой): ");
-        for (TaskStatus status : TaskStatus.values()) {
-            System.out.println(status.getIntStatus() + " - " + status.getDescription());
-        }
+        Arrays.stream(TaskStatus.values()).forEach(taskStatus -> {
+            System.out.println(taskStatus.getIntStatus() + " - " + taskStatus.getDescription());
+        });
     }
 
     public static void printEnterNumber() {
@@ -99,7 +100,7 @@ public final class TaskPrinter {
 
     public static void printAllTasks(List<Task> tasks) {
         System.out.println("Список задач:");
-        for (Task task : tasks) {
+        tasks.forEach(task -> {
             System.out.println("---------------------------");
             System.out.println("id задачи: " + task.getId());
             System.out.println("Название задачи: " + task.getTitle());
@@ -108,11 +109,11 @@ public final class TaskPrinter {
             System.out.println("Приоритет задачи: " + task.getPriority().getTranslation().toLowerCase());
             System.out.println("Дедлайн задачи: " + task.getDeadlineString() + " 🔥");
             System.out.println();
-        }
+        });
     }
 
-    public static void printTaskStatusUpdated(Task task) {
-        System.out.println("Задача " + "'" + task.getTitle() + "'" + " отмечена как: " + task.getStatus().getDescription());
+    public static void printTaskStatusUpdated() {
+        System.out.println("Статус задачи обновлен!");
     }
 
     public static void printIncorrectTaskStatus() {

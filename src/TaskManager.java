@@ -1,6 +1,7 @@
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.Optional;
 import java.util.Scanner;
 
 public class TaskManager {
@@ -9,10 +10,11 @@ public class TaskManager {
     private DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
 
     public TaskManager() {
-        taskHandler = new TaskHandler();
+        taskHandler = new TaskHandlerImpl();
         scanner = new Scanner(System.in);
     }
 
+    // region: Start
     public void start() {
         int menuInput = 0;
         while (menuInput != 5) {
@@ -32,7 +34,9 @@ public class TaskManager {
             }
         }
     }
+    //endregion
 
+    // region: Handling task
     private void handleAddTask() {
         if (!taskHandler.isEnoughPlace()) {
             TaskPrinter.printTasksListIsFull();
@@ -41,11 +45,10 @@ public class TaskManager {
 
         String title = askForTaskTitle();
         String description = askForTaskDescription();
-        TaskPriority priority = TaskPriority.getPriority(askForTaskPriority());
+        Optional<TaskPriority> priority = TaskPriority.getPriority(askForTaskPriority());
         LocalDate deadline = askForTaskDeadline();
         TaskStatus status = TaskStatus.NOT_STARTED;
-        Task task = new Task(title, description, priority, deadline, status);
-
+        Task task = new Task(title, description, priority.get(), deadline, status);
         if (!taskHandler.addTask(task)) {
             TaskPrinter.printTasksListIsFull();
             return;
@@ -71,14 +74,12 @@ public class TaskManager {
         TaskPrinter.printEnterTaskIdToDelete();
         checkIfInt();
         int id = scanner.nextInt();
-        Task taskToDelete = taskHandler.getTaskById(id);
-
-        if (taskToDelete == null) {
+        boolean taskDeleted = taskHandler.deleteTask(id);
+        if (taskDeleted) {
+            TaskPrinter.printTaskDeleted();
+        } else {
             TaskPrinter.printNoSuchTask();
-            return;
         }
-        TaskPrinter.printTaskDeleted(taskToDelete);
-        taskHandler.deleteTask(taskToDelete);
     }
 
     private void handleStatusUpdate() {
@@ -86,31 +87,35 @@ public class TaskManager {
             TaskPrinter.printNoTasks();
             return;
         }
-
-        TaskPrinter.printEnterTaskIdToComplete();
+        TaskPrinter.printEnterTaskIdToChangeStatus();
         checkIfInt();
         int id = scanner.nextInt();
-        Task taskToUpdate = taskHandler.getTaskById(id);
-
-        if (taskToUpdate == null) {
+        if (!taskHandler.isTaskPresent(id)) {
             TaskPrinter.printNoSuchTask();
             return;
         }
-
         TaskPrinter.printChooseTaskStatus();
         checkIfInt();
-        int taskStatus = scanner.nextInt();
-        while (TaskStatus.getStatus(taskStatus) == null) {
+        int taskStatusInt = scanner.nextInt();
+        while (TaskStatus.getStatus(taskStatusInt).isEmpty()) {
             TaskPrinter.printIncorrectTaskStatus();
             TaskPrinter.printChooseTaskStatus();
             checkIfInt();
-            taskStatus = scanner.nextInt();
+            taskStatusInt = scanner.nextInt();
         }
 
-        taskToUpdate.setStatus(TaskStatus.getStatus(taskStatus));
-        TaskPrinter.printTaskStatusUpdated(taskToUpdate);
+        Optional<TaskStatus> newStatus = TaskStatus.getStatus(taskStatusInt);
+        newStatus.ifPresentOrElse((taskStatus) -> {
+            if (taskHandler.updateStatus(id, taskStatus)) {
+                TaskPrinter.printTaskStatusUpdated();
+            } else {
+                TaskPrinter.printNoSuchTask();
+            }
+        }, TaskPrinter::printIncorrectTaskStatus);
     }
+    //endregion
 
+    //region: Asking for user input
     private String askForTaskTitle() {
         TaskPrinter.printEnterTaskTitle();
         String title = scanner.nextLine();
@@ -131,7 +136,7 @@ public class TaskManager {
         TaskPrinter.printChooseTaskPriority();
         checkIfInt();
         int taskPriority = scanner.nextInt();
-        while (TaskPriority.getPriority(taskPriority) == null) {
+        while (TaskPriority.getPriority(taskPriority).isEmpty()) {
             TaskPrinter.printIncorrectTaskPriority();
             TaskPrinter.printChooseTaskPriority();
             checkIfInt();
@@ -157,6 +162,7 @@ public class TaskManager {
             }
         }
     }
+    //endregion
 
     private void checkIfInt() {
         while (!scanner.hasNextInt()) {

@@ -1,3 +1,7 @@
+import java.util.Arrays;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
 public enum TaskPriority {
     LOW("Низкий ⬇️", 1),
     MEDIUM("Средний ↔️", 2),
@@ -19,23 +23,15 @@ public enum TaskPriority {
         return intPriority;
     }
 
-    public static TaskPriority getPriority(int intPriority) {
-        for (TaskPriority priority: TaskPriority.values()) {
-            if (priority.intPriority == intPriority) {
-                return priority;
-            }
-        }
-        return null;
+    public static Optional<TaskPriority> getPriority(int intPriority) {
+        return Arrays.stream(TaskPriority.values())
+                .filter(taskPriority -> taskPriority.intPriority == intPriority)
+                .findFirst();
     }
 
     public static String getIntPriorities() {
-        StringBuilder sb = new StringBuilder();
-        for (TaskPriority priority : TaskPriority.values()) {
-            if (sb.length() > 0) {
-                sb.append(", ");
-            }
-            sb.append(priority.intPriority);
-        }
-        return sb.toString();
+        return Arrays.stream(TaskPriority.values())
+                .map(n -> String.valueOf(n.intPriority))
+                .collect(Collectors.joining(", "));
     }
 }
